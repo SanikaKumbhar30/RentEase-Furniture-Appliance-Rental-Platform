@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Rentals - RentEase</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-rentease sticky-top">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-rentease" href="index.html">Rent<span>Ease</span></a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="products.html">Browse</a></li>
+        <li class="nav-item" id="navMyRentals"><a class="nav-link active" href="rentals.html">My Rentals</a></li>
+        <li class="nav-item d-none" id="navAdmin"><a class="nav-link" href="dashboard.html">Admin Dashboard</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center" id="authArea">
+        <a href="login.html" class="btn btn-outline-light-custom btn-sm rounded-pill px-3">Login</a>
+        <a href="cart.html" id="navCartLink" class="btn btn-accent btn-sm rounded-pill px-3 position-relative">
+          Cart
+          <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section class="container py-5">
+  <h2 class="fw-bold mb-4" style="color:var(--brand-dark)">My Rentals</h2>
+  <div id="loginGate" class="d-none">
+    <div class="card feature-card text-center p-5">
+      <h5 class="fw-bold mb-2">Please log in to view your rentals</h5>
+      <p class="text-muted mb-4">Your active rentals, maintenance requests, and history are tied to your account.</p>
+      <a href="login.html" class="btn btn-brand mx-auto" style="width:fit-content;">Login</a>
+    </div>
+  </div>
+
+  <div id="rentalsBody" class="d-none">
+    <div id="placedBanner" class="alert alert-success d-none"></div>
+
+    <!-- ACTIVE RENTALS -->
+    <h5 class="fw-semibold text-secondary mb-3">Active Rentals</h5>
+    <div class="row g-4 mb-5" id="activeRentalsGrid"></div>
+
+    <!-- MAINTENANCE REQUEST -->
+    <div class="card feature-card p-4 mb-5">
+      <h5 class="fw-semibold text-secondary mb-3">Request Maintenance Support</h5>
+      <form class="row g-2" onsubmit="handleMaintenance(event)">
+        <div class="col-md-3">
+          <select class="form-select" id="maintenanceProduct" required></select>
+        </div>
+        <div class="col-md-6">
+          <input type="text" id="maintenanceIssue" class="form-control" placeholder="Describe the issue" required>
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-brand w-100">Submit</button>
+        </div>
+      </form>
+      <p id="maintenanceMsg" class="small text-success mt-3 mb-0" style="display:none;">Maintenance request submitted! Our team will reach out shortly.</p>
+
+      <div id="myMaintenanceList" class="mt-4"></div>
+    </div>
+
+    <!-- RENTAL HISTORY -->
+    <h5 class="fw-semibold text-secondary mb-3">Rental History</h5>
+    <div class="card feature-card" id="historyList"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="text-center small border-top border-secondary pt-3" style="color:#94a3b8;">© 2026 RentEase.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/products.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  const currentUser = getCurrentUser();
+
+  if (!currentUser) {
+    document.getElementById('loginGate').classList.remove('d-none');
+  } else {
+    document.getElementById('rentalsBody').classList.remove('d-none');
+    initRentalsPage();
+  }
+
+  function myOrders() {
+    return getOrders().filter(o => o.userEmail === currentUser.email);
+  }
+
+  function initRentalsPage() {
+    const params = new URLSearchParams(window.location.search);
+    const placedId = params.get('placed');
+    if (placedId) {
+      const banner = document.getElementById('placedBanner');
+      banner.textContent = 'Order ' + placedId + ' placed! Your delivery is being scheduled.';
+      banner.classList.remove('d-none');
+    }
+
+    renderActiveRentals();
+    renderHistory();
+    populateMaintenanceDropdown();
+    renderMyMaintenance();
+  }
+
+  function activeOrders() {
+    return myOrders().filter(o => o.status !== 'Returned');
+  }
+  function returnedOrders() {
+    return myOrders().filter(o => o.status === 'Returned');
+  }
+
+  function renderActiveRentals() {
+    const grid = document.getElementById('activeRentalsGrid');
+    const active = activeOrders();
+    if (active.length === 0) {
+      grid.innerHTML = `<div class="col-12"><p class="text-muted small">No active rentals yet. <a href="products.html">Browse products</a> to get started.</p></div>`;
+      return;
+    }
+    grid.innerHTML = active.map(o => `
+      <div class="col-md-6">
+        <div class="card feature-card p-3 d-flex flex-row gap-3">
+          <div class="fs-1">${o.items[0].icon}</div>
+          <div class="small flex-fill">
+            <div class="d-flex justify-content-between align-items-start">
+              <h6 class="fw-semibold mb-1">${o.items.map(i => i.name).join(', ')}</h6>
+              <span class="status-badge bg-info-subtle text-info">${o.status}</span>
+            </div>
+            <p class="text-muted mb-1">Order ${o.id} · ${o.items.map(i => i.tenure).join(', ')}</p>
+            <p class="text-muted mb-1">📅 ${o.deliveryDate} &nbsp;·&nbsp; 📍 ${o.deliveryLocation}</p>
+            <p class="price-text mb-2">₹${o.totalMonthly}/mo</p>
+            <button class="btn btn-outline-brand btn-sm" onclick="showToast('Extension request sent for ' + '${o.id}' + '.')">Request Extension</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    const history = returnedOrders();
+    if (history.length === 0) {
+      list.innerHTML = `<p class="text-muted small p-3 mb-0">No completed rentals yet.</p>`;
+      return;
+    }
+    list.innerHTML = history.map(o => `
+      <div class="d-flex justify-content-between align-items-center p-3 border-bottom small">
+        <span class="d-flex align-items-center gap-3">
+          <span class="fs-3">${o.items[0].icon}</span>
+          <span>${o.items.map(i => i.name).join(', ')}<br><small class="text-muted">${o.id} · ${o.items.map(i => i.tenure).join(', ')}</small></span>
+        </span>
+        <span class="status-badge bg-light text-secondary">Returned</span>
+      </div>`).join('');
+  }
+
+  function populateMaintenanceDropdown() {
+    const select = document.getElementById('maintenanceProduct');
+    const items = activeOrders().flatMap(o => o.items.map(i => ({ order: o.id, name: i.name })));
+    if (items.length === 0) {
+      select.innerHTML = `<option value="">No active rentals</option>`;
+      select.disabled = true;
+      return;
+    }
+    select.innerHTML = items.map(i => `<option value="${i.order}">${i.name} (${i.order})</option>`).join('');
+  }
+
+  function renderMyMaintenance() {
+    const box = document.getElementById('myMaintenanceList');
+    const mine = getMaintenanceRequests().filter(r => r.userEmail === currentUser.email);
+    if (mine.length === 0) { box.innerHTML = ''; return; }
+    box.innerHTML = `<h6 class="small fw-semibold text-muted mt-2">Your requests</h6>` + mine.map(r => `
+      <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+        <span>${r.id} — ${r.product}: ${r.issue}</span>
+        <span class="status-badge ${r.status === 'Resolved' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">${r.status}</span>
+      </div>`).join('');
+  }
+
+  function handleMaintenance(e) {
+    e.preventDefault();
+    const select = document.getElementById('maintenanceProduct');
+    if (select.disabled) { showToast('You need an active rental to request maintenance.'); return; }
+    const orderId = select.value;
+    const productName = select.options[select.selectedIndex].text;
+    const issue = document.getElementById('maintenanceIssue').value.trim();
+
+    addMaintenanceRequest({
+      userEmail: currentUser.email,
+      userName: currentUser.name,
+      orderId: orderId,
+      product: productName,
+      issue: issue,
+    });
+
+    document.getElementById('maintenanceMsg').style.display = 'block';
+    e.target.reset();
+    renderMyMaintenance();
+    setTimeout(() => { document.getElementById('maintenanceMsg').style.display = 'none'; }, 3000);
+  }
+</script>
+</body>
+</html>

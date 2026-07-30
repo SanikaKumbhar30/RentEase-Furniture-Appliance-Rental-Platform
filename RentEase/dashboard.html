@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - RentEase</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-rentease sticky-top">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-rentease" href="index.html">Rent<span>Ease</span></a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="products.html">Browse</a></li>
+        <li class="nav-item" id="navMyRentals"><a class="nav-link" href="rentals.html">My Rentals</a></li>
+        <li class="nav-item d-none" id="navAdmin"><a class="nav-link active" href="dashboard.html">Admin Dashboard</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center" id="authArea">
+        <a href="login.html" class="btn btn-outline-light-custom btn-sm rounded-pill px-3">Login</a>
+        <a href="cart.html" id="navCartLink" class="btn btn-accent btn-sm rounded-pill px-3 position-relative">
+          Cart
+          <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section class="container py-5">
+  <div id="adminGate" class="d-none">
+    <div class="card feature-card text-center p-5">
+      <h5 class="fw-bold mb-2">Admin sign-in required</h5>
+      <p class="text-muted mb-4">This area is restricted to RentEase admins.</p>
+      <a href="login.html?role=admin" class="btn btn-brand mx-auto" style="width:fit-content;">Login as Admin</a>
+    </div>
+  </div>
+
+  <div id="adminBody" class="d-none">
+    <h2 class="fw-bold mb-1" style="color:var(--brand-dark)">Admin Dashboard</h2>
+    <p class="text-muted mb-4">Overview of inventory, orders, and platform performance</p>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4" id="kpiRow"></div>
+
+    <!-- TABS -->
+    <ul class="nav admin-tabs gap-2 mb-4 flex-wrap" id="adminTabs">
+      <li class="nav-item"><button class="nav-link active" data-tab="inventory" onclick="switchAdminTab('inventory')">📦 Inventory</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="orders" onclick="switchAdminTab('orders')">🚚 Orders & Delivery</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="maintenance" onclick="switchAdminTab('maintenance')">🔧 Maintenance</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="disputes" onclick="switchAdminTab('disputes')">⚠️ Disputes</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="users" onclick="switchAdminTab('users')">👥 Users</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="areas" onclick="switchAdminTab('areas')">🗺️ Service Areas</button></li>
+    </ul>
+
+    <!-- INVENTORY TAB -->
+    <div class="admin-pane" id="pane-inventory">
+      <div class="card feature-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-semibold text-secondary mb-0">Inventory</h5>
+          <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#productModal" onclick="openProductModal()">+ Add New Product</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-admin mb-0">
+            <thead><tr><th>Product</th><th>Category</th><th>Rent/mo</th><th>Deposit</th><th>Tenures</th><th>Units</th><th>Status</th><th></th></tr></thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS & DELIVERY TAB -->
+    <div class="admin-pane d-none" id="pane-orders">
+      <div class="card feature-card p-4">
+        <h5 class="fw-semibold text-secondary mb-3">Orders, Delivery &amp; Pickup Schedule</h5>
+        <div class="table-responsive">
+          <table class="table table-admin mb-0">
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Delivery Date</th><th>Location</th><th>Status</th></tr></thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE TAB -->
+    <div class="admin-pane d-none" id="pane-maintenance">
+      <div class="card feature-card p-4">
+        <h5 class="fw-semibold text-secondary mb-3">Maintenance Requests</h5>
+        <div class="table-responsive">
+          <table class="table table-admin mb-0">
+            <thead><tr><th>Request</th><th>Customer</th><th>Product</th><th>Issue</th><th>Status</th><th></th></tr></thead>
+            <tbody id="maintenanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISPUTES TAB -->
+    <div class="admin-pane d-none" id="pane-disputes">
+      <div class="card feature-card p-4">
+        <h5 class="fw-semibold text-secondary mb-3">Disputes &amp; Damage Claims</h5>
+        <form class="row g-2 mb-4" onsubmit="handleAddDispute(event)">
+          <div class="col-md-3">
+            <input type="text" id="disputeOrder" class="form-control form-control-sm" placeholder="Order ID (e.g. ORD-2301)" required>
+          </div>
+          <div class="col-md-5">
+            <input type="text" id="disputeNote" class="form-control form-control-sm" placeholder="Describe the damage / dispute" required>
+          </div>
+          <div class="col-md-2">
+            <input type="number" id="disputeAmount" class="form-control form-control-sm" placeholder="Claim ₹">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-brand btn-sm w-100">Log Claim</button>
+          </div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-admin mb-0">
+            <thead><tr><th>Claim</th><th>Order</th><th>Details</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody id="disputesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS TAB -->
+    <div class="admin-pane d-none" id="pane-users">
+      <div class="card feature-card p-4">
+        <h5 class="fw-semibold text-secondary mb-3">Manage Users</h5>
+        <div class="table-responsive">
+          <table class="table table-admin mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>City</th><th>Status</th><th></th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICE AREAS TAB -->
+    <div class="admin-pane d-none" id="pane-areas">
+      <div class="card feature-card p-4">
+        <h5 class="fw-semibold text-secondary mb-3">Service Areas</h5>
+        <p class="small text-muted mb-3">Cities currently active on the platform:</p>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge badge-tag">Mumbai</span>
+          <span class="badge badge-tag">Pune</span>
+          <span class="badge badge-tag">Nashik</span>
+          <span class="badge badge-tag">Bengaluru</span>
+          <span class="badge badge-tag">Delhi NCR</span>
+          <span class="badge badge-tag">Hyderabad</span>
+          <span class="badge badge-tag">Kolhapur</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div class="modal fade" id="productModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="productModalTitle">Add New Product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="handleProductSave(event)">
+        <div class="modal-body">
+          <input type="hidden" id="pmId">
+          <label class="small text-muted mb-1 d-block">Product Name</label>
+          <input type="text" id="pmName" class="form-control mb-3" required>
+          <label class="small text-muted mb-1 d-block">Icon (emoji)</label>
+          <input type="text" id="pmIcon" class="form-control mb-3" placeholder="🛋️" required>
+          <label class="small text-muted mb-1 d-block">Photo URL (optional)</label>
+          <input type="url" id="pmImage" class="form-control mb-3" placeholder="https://images.unsplash.com/...">
+          <label class="small text-muted mb-1 d-block">Category</label>
+          <select id="pmCat" class="form-select mb-3">
+            <option value="furniture">Furniture</option>
+            <option value="appliances">Appliances</option>
+          </select>
+          <div class="row">
+            <div class="col-6">
+              <label class="small text-muted mb-1 d-block">Monthly Rent (₹)</label>
+              <input type="number" id="pmPrice" class="form-control mb-3" required>
+            </div>
+            <div class="col-6">
+              <label class="small text-muted mb-1 d-block">Deposit (₹)</label>
+              <input type="number" id="pmDeposit" class="form-control mb-3" required>
+            </div>
+          </div>
+          <label class="small text-muted mb-1 d-block">Tenure Options (comma-separated)</label>
+          <input type="text" id="pmTenures" class="form-control mb-3" placeholder="3 mo, 6 mo, 12 mo" required>
+          <label class="small text-muted mb-1 d-block">Units Available</label>
+          <input type="number" id="pmUnits" class="form-control mb-3" required>
+          <label class="small text-muted mb-1 d-block">Description</label>
+          <textarea id="pmDescription" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-brand" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-brand">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="text-center small border-top border-secondary pt-3" style="color:#94a3b8;">© 2026 RentEase.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/products.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  const adminUser = getCurrentUser();
+  if (!adminUser || adminUser.role !== 'admin') {
+    document.getElementById('adminGate').classList.remove('d-none');
+  } else {
+    document.getElementById('adminBody').classList.remove('d-none');
+    initDashboard();
+  }
+
+  let productModal;
+
+  function initDashboard() {
+    productModal = new bootstrap.Modal(document.getElementById('productModal'));
+    renderKpis();
+    renderInventory();
+    renderOrders();
+    renderMaintenance();
+    renderDisputes();
+    renderUsers();
+  }
+
+  function switchAdminTab(tab) {
+    document.querySelectorAll('#adminTabs .nav-link').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.admin-pane').forEach(p => p.classList.add('d-none'));
+    document.getElementById('pane-' + tab).classList.remove('d-none');
+  }
+
+  function renderKpis() {
+    const orders = getOrders();
+    const activeRentals = orders.filter(o => o.status !== 'Returned').length;
+    const mrr = orders.filter(o => o.status !== 'Returned').reduce((s, o) => s + Number(o.totalMonthly || 0), 0);
+    const products = getAllProducts(true);
+    const totalUnits = products.reduce((s, p) => s + Number(p.units || 0), 0) + orders.length;
+    const utilization = totalUnits > 0 ? Math.round((orders.length / totalUnits) * 100) : 0;
+    const resolved = getMaintenanceRequests().filter(r => r.status === 'Resolved').length;
+    const totalReq = getMaintenanceRequests().length;
+
+    const kpis = [
+      { label: 'Active Rentals', value: activeRentals },
+      { label: 'Monthly Recurring Revenue', value: '₹' + mrr.toLocaleString('en-IN') },
+      { label: 'Product Utilization Rate', value: (isNaN(utilization) ? 0 : utilization) + '%' },
+      { label: 'Registered Users', value: getUsers().length },
+      { label: 'Maintenance Resolved', value: resolved + ' / ' + totalReq },
+    ];
+    document.getElementById('kpiRow').innerHTML = kpis.map(k => `
+      <div class="col-6 col-md">
+        <div class="card feature-card text-center p-3">
+          <h4 class="fw-bold" style="color:var(--brand-dark)">${k.value}</h4>
+          <p class="small text-muted mb-0">${k.label}</p>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderInventory() {
+    const body = document.getElementById('inventoryTableBody');
+    const products = getAllProducts(true);
+    body.innerHTML = products.map(p => `
+      <tr>
+        <td>${p.image ? `<img src="${p.image}" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px;">` : ''}${p.icon} ${p.name}</td>
+        <td class="text-capitalize">${p.cat}</td>
+        <td>₹${p.price}</td>
+        <td>₹${p.deposit}</td>
+        <td>${(p.tenures || []).join(', ')}</td>
+        <td>${p.units}</td>
+        <td>${p.active === false ? '<span class="status-badge bg-danger-subtle text-danger">Inactive</span>' : '<span class="status-badge bg-success-subtle text-success">Active</span>'}</td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-brand me-1" onclick="openProductModal(${p.id})">Edit</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="handleDeleteProduct(${p.id})">Delete</button>
+        </td>
+      </tr>`).join('');
+    renderKpis();
+  }
+
+  function openProductModal(id) {
+    document.getElementById('productModalTitle').textContent = id ? 'Edit Product' : 'Add New Product';
+    if (id) {
+      const p = getProductById(id);
+      document.getElementById('pmId').value = p.id;
+      document.getElementById('pmName').value = p.name;
+      document.getElementById('pmIcon').value = p.icon;
+      document.getElementById('pmImage').value = p.image || '';
+      document.getElementById('pmCat').value = p.cat;
+      document.getElementById('pmPrice').value = p.price;
+      document.getElementById('pmDeposit').value = p.deposit;
+      document.getElementById('pmTenures').value = (p.tenures || []).join(', ');
+      document.getElementById('pmUnits').value = p.units;
+      document.getElementById('pmDescription').value = p.description || '';
+    } else {
+      document.getElementById('pmId').value = '';
+      ['pmName','pmIcon','pmImage','pmPrice','pmDeposit','pmTenures','pmUnits','pmDescription'].forEach(f => document.getElementById(f).value = '');
+      document.getElementById('pmCat').value = 'furniture';
+    }
+    productModal.show();
+  }
+
+  function handleProductSave(e) {
+    e.preventDefault();
+    const id = document.getElementById('pmId').value;
+    const data = {
+      name: document.getElementById('pmName').value.trim(),
+      icon: document.getElementById('pmIcon').value.trim(),
+      image: document.getElementById('pmImage').value.trim(),
+      cat: document.getElementById('pmCat').value,
+      price: Number(document.getElementById('pmPrice').value),
+      deposit: Number(document.getElementById('pmDeposit').value),
+      tenures: document.getElementById('pmTenures').value.split(',').map(t => t.trim()).filter(Boolean),
+      units: Number(document.getElementById('pmUnits').value),
+      description: document.getElementById('pmDescription').value.trim(),
+    };
+    if (id) {
+      setProductOverride(Number(id), data);
+    } else {
+      addCustomProduct(data);
+    }
+    productModal.hide();
+    renderInventory();
+  }
+
+  function handleDeleteProduct(id) {
+    if (!confirm('Remove this product from the catalog?')) return;
+    deleteProduct(id);
+    renderInventory();
+  }
+
+  function renderOrders() {
+    const body = document.getElementById('ordersTableBody');
+    const orders = getOrders().slice().reverse();
+    if (orders.length === 0) {
+      body.innerHTML = `<tr><td colspan="6" class="text-muted small text-center py-3">No orders placed yet.</td></tr>`;
+      return;
+    }
+    const statuses = ['Processing', 'Out for Delivery', 'Active', 'Pickup Scheduled', 'Returned'];
+    body.innerHTML = orders.map(o => `
+      <tr>
+        <td>${o.id}</td>
+        <td>${o.userName || o.userEmail}</td>
+        <td>${o.items.map(i => i.icon + ' ' + i.name).join(', ')}</td>
+        <td>${o.deliveryDate || '—'}</td>
+        <td>${o.deliveryLocation || '—'}</td>
+        <td>
+          <select class="form-select form-select-sm" onchange="handleOrderStatusChange('${o.id}', this.value)">
+            ${statuses.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </td>
+      </tr>`).join('');
+  }
+
+  function handleOrderStatusChange(id, status) {
+    updateOrderStatus(id, status);
+    renderKpis();
+  }
+
+  function renderMaintenance() {
+    const body = document.getElementById('maintenanceTableBody');
+    const list = getMaintenanceRequests().slice().reverse();
+    if (list.length === 0) {
+      body.innerHTML = `<tr><td colspan="5" class="text-muted small text-center py-3">No maintenance requests yet.</td></tr>`;
+      return;
+    }
+    body.innerHTML = list.map(r => `
+      <tr>
+        <td>${r.id}</td>
+        <td>${r.userName || r.userEmail}</td>
+        <td>${r.product}</td>
+        <td>${r.issue}</td>
+        <td>${r.status === 'Resolved' ? '<span class="status-badge bg-success-subtle text-success">Resolved</span>' : '<span class="status-badge bg-warning-subtle text-warning-emphasis">Open</span>'}</td>
+        <td>${r.status !== 'Resolved' ? `<button class="btn btn-sm btn-outline-brand" onclick="handleResolveMaintenance('${r.id}')">Resolve</button>` : ''}</td>
+      </tr>`).join('');
+  }
+
+  function handleResolveMaintenance(id) {
+    resolveMaintenanceRequest(id);
+    renderMaintenance();
+    renderKpis();
+  }
+
+  function renderDisputes() {
+    const body = document.getElementById('disputesTableBody');
+    const list = getDisputes().slice().reverse();
+    if (list.length === 0) {
+      body.innerHTML = `<tr><td colspan="6" class="text-muted small text-center py-3">No disputes or damage claims logged.</td></tr>`;
+      return;
+    }
+    body.innerHTML = list.map(d => `
+      <tr>
+        <td>${d.id}</td>
+        <td>${d.orderId}</td>
+        <td>${d.note}</td>
+        <td>${d.amount ? '₹' + d.amount : '—'}</td>
+        <td>${d.status === 'Resolved' ? '<span class="status-badge bg-success-subtle text-success">Resolved</span>' : '<span class="status-badge bg-danger-subtle text-danger">Open</span>'}</td>
+        <td>${d.status !== 'Resolved' ? `<button class="btn btn-sm btn-outline-brand" onclick="handleResolveDispute('${d.id}')">Resolve</button>` : ''}</td>
+      </tr>`).join('');
+  }
+
+  function handleAddDispute(e) {
+    e.preventDefault();
+    addDispute({
+      orderId: document.getElementById('disputeOrder').value.trim(),
+      note: document.getElementById('disputeNote').value.trim(),
+      amount: document.getElementById('disputeAmount').value,
+    });
+    e.target.reset();
+    renderDisputes();
+  }
+
+  function handleResolveDispute(id) {
+    resolveDispute(id);
+    renderDisputes();
+  }
+
+  function renderUsers() {
+    const body = document.getElementById('usersTableBody');
+    const users = getUsers();
+    body.innerHTML = users.map(u => `
+      <tr>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td>${u.city || '—'}</td>
+        <td>${u.status === 'active' ? '<span class="status-badge bg-success-subtle text-success">Active</span>' : '<span class="status-badge bg-secondary-subtle text-secondary">Inactive</span>'}</td>
+        <td><button class="btn btn-sm btn-outline-brand" onclick="handleToggleUser(${u.id})">${u.status === 'active' ? 'Deactivate' : 'Activate'}</button></td>
+      </tr>`).join('');
+  }
+
+  function handleToggleUser(id) {
+    toggleUserStatus(id);
+    renderUsers();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+/* style.css — custom theme on top of Bootstrap */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --brand-dark: #1e2a5e;
+  --brand-mid: #4b3f9e;
+  --brand-light: #eef0fb;
+  --brand-accent: #ff7a59;
+  --brand-accent-2: #ffb238;
+  --ink: #1a1d29;
+  --muted: #6b7280;
+}
+
+body {
+  background-color: #f6f7fb;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+}
+h1, h2, h3, h4, h5, h6, .navbar-brand-rentease {
+  font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+}
+
+/* Navbar */
+.navbar-rentease {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 16px rgba(30, 42, 94, 0.08);
+}
+.navbar-rentease .nav-link {
+  color: var(--ink) !important;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+}
+.navbar-rentease .nav-link:hover,
+.navbar-rentease .nav-link.active {
+  color: var(--brand-mid) !important;
+  border-bottom: 2px solid var(--brand-accent);
+}
+.navbar-brand-rentease {
+  color: var(--brand-dark) !important;
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.5px;
+}
+.navbar-brand-rentease span {
+  color: var(--brand-accent);
+}
+.btn-accent {
+  background: linear-gradient(135deg, var(--brand-accent), var(--brand-accent-2));
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 4px 14px rgba(255, 122, 89, 0.35);
+}
+.btn-accent:hover {
+  filter: brightness(0.95);
+  color: #fff;
+}
+.btn-outline-light-custom {
+  border: 1px solid var(--brand-dark);
+  color: var(--brand-dark);
+  background: transparent;
+  font-weight: 500;
+}
+.btn-outline-light-custom:hover {
+  background: var(--brand-dark);
+  color: #fff;
+}
+.btn-brand {
+  background: var(--brand-dark);
+  color: #fff;
+  font-weight: 600;
+  border: none;
+}
+.btn-brand:hover {
+  background: #141c40;
+  color: #fff;
+}
+.btn-brand:disabled {
+  background: #9aa0b5;
+}
+.btn-outline-brand {
+  border: 1px solid var(--brand-dark);
+  color: var(--brand-dark);
+  background: transparent;
+  font-weight: 500;
+}
+.btn-outline-brand:hover {
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+/* Hero */
+.hero-section {
+  background: radial-gradient(circle at 15% 20%, rgba(255,255,255,0.08), transparent 40%),
+              linear-gradient(120deg, var(--brand-dark), var(--brand-mid) 70%);
+  color: #fff;
+  padding: 70px 15px 100px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-section h1 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+/* Stats card */
+.stats-card {
+  margin-top: -30px;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(30, 42, 94, 0.14);
+}
+.stats-card h3 {
+  color: var(--brand-dark);
+  font-weight: 800;
+}
+
+/* Section titles */
+.section-title h2 {
+  color: var(--brand-dark);
+  font-weight: 700;
+}
+.section-title p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Cards */
+.feature-card, .product-card, .app-card {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(30, 42, 94, 0.07);
+  transition: 0.2s ease;
+  height: 100%;
+}
+.feature-card:hover, .product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(30, 42, 94, 0.14);
+}
+.product-img {
+  height: 140px;
+  background: var(--brand-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.2rem;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  position: relative;
+}
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.product-img.product-img-lg {
+  height: 260px;
+  border-radius: 12px;
+}
+.badge-tag {
+  background-color: var(--brand-light);
+  color: var(--brand-mid);
+  font-weight: 600;
+  font-size: 0.7rem;
+}
+.price-text {
+  color: var(--brand-dark);
+  font-weight: 700;
+}
+
+/* Category tiles (homepage) */
+.category-tile {
+  border: none;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(30, 42, 94, 0.07);
+  padding: 24px 12px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  display: block;
+  transition: 0.2s ease;
+}
+.category-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(30, 42, 94, 0.14);
+  color: var(--brand-mid);
+}
+.category-tile .cat-icon {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* Trust badges strip */
+.trust-strip {
+  background: #fff;
+  border-top: 1px solid #eceef7;
+  border-bottom: 1px solid #eceef7;
+}
+.trust-strip .trust-item {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Steps */
+.step-num {
+  width: 44px;
+  height: 44px;
+  background: var(--brand-dark);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  font-weight: 700;
+}
+
+/* Filter buttons */
+.filter-btn {
+  border: 1px solid var(--brand-dark);
+  color: var(--brand-dark);
+  background: #fff;
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 0.9rem;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+/* Footer */
+footer {
+  background-color: #14162b;
+  color: #b7bbd6;
+}
+footer h5 {
+  color: #fff;
+  font-size: 1rem;
+}
+footer a {
+  color: #b7bbd6;
+  text-decoration: none;
+}
+footer a:hover {
+  color: var(--brand-accent);
+}
+
+/* Tenure buttons on detail page */
+.tenure-btn {
+  border: 1px solid var(--brand-dark);
+  color: var(--brand-dark);
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+.tenure-btn.active {
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+.icon-big {
+  font-size: 6rem;
+  text-align: center;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* Admin dashboard tabs */
+.admin-tabs .nav-link {
+  color: var(--muted);
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+}
+.admin-tabs .nav-link.active {
+  background: var(--brand-dark);
+  color: #fff !important;
+}
+.table-admin th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  border-bottom-width: 1px;
+}
+.table-admin td {
+  vertical-align: middle;
+  font-size: 0.9rem;
+}

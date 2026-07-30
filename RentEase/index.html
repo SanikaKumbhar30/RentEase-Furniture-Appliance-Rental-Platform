@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentEase - Rent Furniture & Appliances</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-rentease sticky-top">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-rentease" href="index.html">Rent<span>Ease</span></a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="products.html">Browse</a></li>
+        <li class="nav-item" id="navMyRentals"><a class="nav-link" href="rentals.html">My Rentals</a></li>
+        <li class="nav-item d-none" id="navAdmin"><a class="nav-link" href="dashboard.html">Admin Dashboard</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center" id="authArea">
+        <a href="login.html" class="btn btn-outline-light-custom btn-sm rounded-pill px-3">Login</a>
+        <a href="cart.html" id="navCartLink" class="btn btn-accent btn-sm rounded-pill px-3 position-relative">
+          Cart
+          <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <h1 class="fw-bold mb-3">Rent Furniture & Appliances Without the Upfront Cost</h1>
+  <p class="mx-auto mb-4" style="max-width:600px;">RentEase helps you furnish your home on flexible monthly plans — no big investment, no hassle during relocation.</p>
+  <a href="products.html" class="btn btn-accent btn-lg me-2">Browse Products</a>
+  <a href="register.html" class="btn btn-outline-light-custom btn-lg">Get Started</a>
+</section>
+
+<!-- STATS -->
+<div class="container">
+  <div class="row bg-white stats-card mx-auto py-4 text-center g-3" style="max-width:900px;">
+    <div class="col-6 col-md-3"><h3>500+</h3><p class="text-muted small">Products Available</p></div>
+    <div class="col-6 col-md-3"><h3>1200+</h3><p class="text-muted small">Happy Renters</p></div>
+    <div class="col-6 col-md-3"><h3>8</h3><p class="text-muted small">Cities Covered</p></div>
+    <div class="col-6 col-md-3"><h3>4.6★</h3><p class="text-muted small">Average Rating</p></div>
+  </div>
+</div>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip py-3 mt-5">
+  <div class="container d-flex flex-wrap justify-content-center gap-4 text-center">
+    <span class="trust-item">✅ No Cost EMI Available</span>
+    <span class="trust-item">🔒 Secure Checkout</span>
+    <span class="trust-item">🚚 Free Delivery & Pickup</span>
+    <span class="trust-item">🛠️ Free Maintenance & Repairs</span>
+  </div>
+</div>
+
+<!-- SHOP BY CATEGORY -->
+<section class="container py-5">
+  <div class="section-title text-center mb-5">
+    <h2>Shop by Category</h2>
+    <p>Jump straight to what you're looking for</p>
+  </div>
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <a href="products.html?cat=furniture" class="category-tile"><span class="cat-icon">🛋️</span><span class="small fw-semibold">Sofas & Beds</span></a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="products.html?cat=furniture" class="category-tile"><span class="cat-icon">🍽️</span><span class="small fw-semibold">Tables & Chairs</span></a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="products.html?cat=appliances" class="category-tile"><span class="cat-icon">🧊</span><span class="small fw-semibold">Fridge & Washer</span></a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="products.html?cat=appliances" class="category-tile"><span class="cat-icon">📺</span><span class="small fw-semibold">TV & Electronics</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="container py-5">
+  <div class="section-title text-center mb-5">
+    <h2>Why Choose RentEase?</h2>
+    <p>Simple, affordable and flexible rentals for modern urban living</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-6 col-md-3">
+      <div class="card feature-card text-center p-3">
+        <div class="fs-2 mb-2">💰</div>
+        <h6 class="fw-bold" style="color:var(--brand-dark)">Affordable Plans</h6>
+        <p class="small text-muted">Pay monthly instead of spending a lump sum on furniture.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card feature-card text-center p-3">
+        <div class="fs-2 mb-2">🚚</div>
+        <h6 class="fw-bold" style="color:var(--brand-dark)">Easy Relocation</h6>
+        <p class="small text-muted">We handle delivery, pickup and shifting between homes.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card feature-card text-center p-3">
+        <div class="fs-2 mb-2">🛠️</div>
+        <h6 class="fw-bold" style="color:var(--brand-dark)">Free Maintenance</h6>
+        <p class="small text-muted">Raise a support request anytime, we fix it fast.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card feature-card text-center p-3">
+        <div class="fs-2 mb-2">🔄</div>
+        <h6 class="fw-bold" style="color:var(--brand-dark)">Flexible Tenure</h6>
+        <p class="small text-muted">Choose 3, 6 or 12-month plans and extend anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="container py-5">
+  <div class="section-title text-center mb-5">
+    <h2>Popular Right Now</h2>
+    <p>A few of our most rented items</p>
+  </div>
+  <div class="row g-4" id="featuredGrid"></div>
+  <div class="text-center mt-4">
+    <a href="products.html" class="fw-bold text-decoration-underline" style="color:var(--brand-dark)">View Full Catalog →</a>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="container py-5">
+  <div class="section-title text-center mb-5">
+    <h2>How It Works</h2>
+    <p>Get your rented items in 4 simple steps</p>
+  </div>
+  <div class="row text-center g-4">
+    <div class="col-6 col-md-3">
+      <div class="step-num">1</div>
+      <h6 class="fw-bold small">Browse & Select</h6>
+      <p class="small text-muted">Pick furniture or appliances you need</p>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="step-num">2</div>
+      <h6 class="fw-bold small">Choose Tenure</h6>
+      <p class="small text-muted">Select a rental plan that suits you</p>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="step-num">3</div>
+      <h6 class="fw-bold small">Schedule Delivery</h6>
+      <p class="small text-muted">Pick a date and location for delivery</p>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="step-num">4</div>
+      <h6 class="fw-bold small">Use & Return/Extend</h6>
+      <p class="small text-muted">Enjoy the product, extend or return later</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="container py-5">
+  <div class="section-title text-center mb-5"><h2>What Our Renters Say</h2></div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card feature-card p-4">
+        <div class="mb-2" style="color:var(--brand-accent)">★★★★★</div>
+        <p class="small">"Moved cities for my job and RentEase made furnishing my new flat so easy."</p>
+        <div class="small fw-bold" style="color:var(--brand-dark)">- Ananya, Pune</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card feature-card p-4">
+        <div class="mb-2" style="color:var(--brand-accent)">★★★★☆</div>
+        <p class="small">"Loved the flexible tenure options. Extended my washing machine rental with one click."</p>
+        <div class="small fw-bold" style="color:var(--brand-dark)">- Rohit, Nashik</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card feature-card p-4">
+        <div class="mb-2" style="color:var(--brand-accent)">★★★★★</div>
+        <p class="small">"Maintenance request was resolved within a day. Great support team!"</p>
+        <div class="small fw-bold" style="color:var(--brand-dark)">- Sneha, Mumbai</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-6 col-md-3">
+        <h5>RentEase</h5>
+        <p class="small">Making urban living affordable and flexible, one rental at a time.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h5>Quick Links</h5>
+        <ul class="list-unstyled small">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="products.html">Browse Products</a></li>
+          <li><a href="rentals.html">My Rentals</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <h5>Categories</h5>
+        <ul class="list-unstyled small">
+          <li>Sofas & Beds</li>
+          <li>Tables & Chairs</li>
+          <li>Fridge & Washing Machine</li>
+          <li>Televisions</li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <h5>Contact</h5>
+        <ul class="list-unstyled small">
+          <li>support@rentease.example</li>
+          <li>+91 98765 43210</li>
+          <li>Nashik, Maharashtra</li>
+        </ul>
+      </div>
+    </div>
+    <div class="text-center small border-top border-secondary pt-3" style="color:#94a3b8;">© 2026 RentEase.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/products.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  function renderFeatured() {
+    const grid = document.getElementById('featuredGrid');
+    const featured = getAllProducts().slice(0, 4);
+    featured.forEach(p => {
+      const inStock = p.units > 0;
+      const col = document.createElement('div');
+      col.className = 'col-6 col-md-3';
+      col.innerHTML = `
+        <div class="card product-card">
+          <a href="product-detail.html?id=${p.id}" class="text-decoration-none">
+            <div class="product-img">
+              <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'${p.icon}'}))">
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="badge badge-tag mb-2">${p.cat === 'furniture' ? 'Furniture' : 'Appliance'}</span>
+            <a href="product-detail.html?id=${p.id}" class="text-decoration-none">
+              <h6 class="fw-semibold text-dark mt-1">${p.name}</h6>
+            </a>
+            <div class="price-text">₹${p.price}<span class="small text-muted fw-normal"> /month</span></div>
+            <div class="small text-muted mb-2">Deposit: ₹${p.deposit}</div>
+            <a href="product-detail.html?id=${p.id}" class="btn btn-brand btn-sm w-100">${inStock ? 'View & Rent' : 'Notify Me'}</a>
+          </div>
+        </div>`;
+      grid.appendChild(col);
+    });
+  }
+  renderFeatured();
+</script>
+</body>
+</html>

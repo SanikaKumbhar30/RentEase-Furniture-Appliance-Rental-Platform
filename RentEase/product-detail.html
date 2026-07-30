@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details - RentEase</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-rentease sticky-top">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-rentease" href="index.html">Rent<span>Ease</span></a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="products.html">Browse</a></li>
+        <li class="nav-item" id="navMyRentals"><a class="nav-link" href="rentals.html">My Rentals</a></li>
+        <li class="nav-item d-none" id="navAdmin"><a class="nav-link" href="dashboard.html">Admin Dashboard</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center" id="authArea">
+        <a href="login.html" class="btn btn-outline-light-custom btn-sm rounded-pill px-3">Login</a>
+        <a href="cart.html" id="navCartLink" class="btn btn-accent btn-sm rounded-pill px-3 position-relative">
+          Cart
+          <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section class="container py-5">
+  <a href="javascript:history.back()" class="d-inline-block mb-4 small text-decoration-underline" style="color:var(--brand-dark)">← Back</a>
+
+  <div id="detailContainer" class="card feature-card p-4">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="text-center small border-top border-secondary pt-3" style="color:#94a3b8;">© 2026 RentEase.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/products.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const id = parseInt(params.get('id'));
+  const product = getProductById(id);
+  let selectedTenure = product ? product.tenures[0] : null;
+
+  function renderDetail() {
+    const container = document.getElementById('detailContainer');
+    if (!product) {
+      container.innerHTML = `<p class="text-center text-muted py-5">Product not found. <a href="products.html">Back to catalog</a></p>`;
+      return;
+    }
+    const inStock = product.units > 0;
+    const today = new Date().toISOString().split('T')[0];
+    container.innerHTML = `
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="product-img product-img-lg">
+            <img src="${product.image}" alt="${product.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'${product.icon}',style:'font-size:6rem'}))">
+          </div>
+        </div>
+        <div class="col-md-7">
+          <span class="badge badge-tag mb-2">${product.cat === 'furniture' ? 'Furniture' : 'Appliance'}</span>
+          <span class="status-badge ${inStock ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} ms-1">${inStock ? product.units + ' in stock' : 'Out of stock'}</span>
+          <h2 class="fw-bold mt-2">${product.name}</h2>
+          <p class="text-muted small">${product.description}</p>
+
+          <div class="d-flex justify-content-between border-bottom border-dashed py-2 small">
+            <span>Monthly Rent</span><strong>₹${product.price}</strong>
+          </div>
+          <div class="d-flex justify-content-between border-bottom py-2 small mb-3">
+            <span>Security Deposit</span><strong>₹${product.deposit}</strong>
+          </div>
+
+          <label class="small text-muted mb-1 d-block">Choose Rental Tenure</label>
+          <div class="d-flex gap-2 flex-wrap mb-3" id="tenureOptions">
+            ${product.tenures.map((t, i) => `<button type="button" class="tenure-btn ${i === 0 ? 'active' : ''}" onclick="selectTenure('${t}', this)">${t}</button>`).join('')}
+          </div>
+
+          <label class="small text-muted mb-1 d-block">Delivery Date</label>
+          <input type="date" id="deliveryDate" class="form-control mb-3" min="${today}" required>
+
+          <label class="small text-muted mb-1 d-block">Delivery Location</label>
+          <input type="text" id="deliveryLocation" class="form-control mb-3" placeholder="Enter city / area" required>
+
+          <button class="btn btn-brand w-100" onclick="handleAddToCart()" ${inStock ? '' : 'disabled'}>${inStock ? 'Add to Cart' : 'Out of Stock'}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function selectTenure(t, btn) {
+    selectedTenure = t;
+    document.querySelectorAll('#tenureOptions .tenure-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function handleAddToCart() {
+    const date = document.getElementById('deliveryDate').value;
+    const location = document.getElementById('deliveryLocation').value.trim();
+    if (!date || !location) {
+      showToast('Please choose a delivery date and location first.');
+      return;
+    }
+    addToCart(product.id, selectedTenure, date, location);
+  }
+
+  renderDetail();
+</script>
+</body>
+</html>
